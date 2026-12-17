@@ -43,51 +43,85 @@
                 <a href="CreditCard_DR.pdf" target="_blank" class="project-link-button">Full Paper (PDF) →</a>
             </div>
 
-            <!-- Abstract -->
+            <!-- Overview -->
             <div class="project-section">
-                <h2 class="section-title">Abstract</h2>
-                <p class="abstract-text">This paper examines what drives U.S. credit-card loan delinquency rates using quarterly time-series data from FRED (2000Q3–2023Q2) and a set of macro/financial variables capturing household behavior, business-cycle conditions, and monetary policy. The analysis estimates linear regression specifications and explicitly models nonlinear and regime effects by including squared unemployment and a COVID interaction term, while using Newey–West robust standard errors to address autocorrelation. Results indicate delinquency rises with higher credit-card plan interest rates, tighter financial conditions, and recession periods, while credit-card spending and the effective federal funds rate are associated with lower delinquency; unemployment exhibits a threshold effect, switching from negative below about 4.19% to positive above it, with the threshold shifting upward to about 7.59% during COVID.</p>
+                <h2 class="section-title">Overview</h2>
+                <p class="abstract-text">This paper asks which credit-market and macroeconomic variables explain the delinquency rate on U.S. credit card loans. It uses quarterly FRED data from 2000Q3 to 2023Q2 and an OLS regression with Newey-West standard errors. The regressors are the interest rate on card plans, card balances, unemployment, financial conditions, the saving rate, the Fed funds rate, real GDP and a recession dummy. Delinquency rises with the card rate and with tighter financial conditions: a 1 point higher card rate goes with a delinquency rate 0.41 points higher. Unemployment enters with a squared term, and its effect turns positive once the unemployment rate is above 4.19%. During COVID that turning point moves up to 7.59%. Larger card balances and a higher Fed funds rate go with lower delinquency, while the saving rate and the recession dummy are not significant.</p>
             </div>
 
             <!-- Data -->
             <div class="project-section">
                 <h2 class="section-title">Data</h2>
                 <ul class="bullet-list">
-                    <li><strong>Dataset details:</strong> Quarterly U.S. time-series from FRED, 2000Q3–2023Q2 (N = 92 observations)</li>
-                    <li><strong>Dependent variable:</strong> Credit card delinquency rate (DELRATE, %)</li>
-                    <li><strong>Independent + control variables (summary):</strong> Credit card APR (CCINTREST), revolving balances (CCAMOUNT), unemployment (UNRATE) with a nonlinear term (UNRATE²), financial conditions (Chicago Fed NFCI), personal saving rate (PSAVERATE), real GDP (GDP), effective fed funds rate (FEDFUNDS), and recession/COVID indicators including an unemployment×COVID interaction</li>
+                    <li><strong>Sample:</strong> quarterly U.S. data from 2000Q3 to 2023Q2. 92 observations.</li>
+                    <li><strong>Outcome:</strong> delinquency rate on credit card loans at all commercial banks, in percent. Mean 3.45, standard deviation 1.29, minimum 1.55, maximum 6.77.</li>
+                    <li><strong>Credit variables:</strong> commercial bank interest rate on credit card plans, in percent, and credit card and other revolving loan balances, in billions of dollars.</li>
+                    <li><strong>Economy:</strong> unemployment rate, real GDP, an NBER recession dummy and the Chicago Fed National Financial Conditions Index, where higher values mean tighter conditions.</li>
+                    <li><strong>Household and policy:</strong> personal saving rate and the effective Fed funds rate.</li>
+                    <li><strong>COVID:</strong> a dummy equal to 1 from 2020Q1 to the end of the sample, used in an interaction with unemployment.</li>
+                    <li><strong>Source:</strong> FRED.</li>
                 </ul>
             </div>
 
-            <!-- Methods -->
+            <!-- Model -->
             <div class="project-section">
-                <h2 class="section-title">Methods</h2>
-                <ul class="bullet-list">
-                    <li><strong>Methodology:</strong> Quarterly time-series OLS regressions to explain delinquency using macro + credit-market drivers</li>
-                    <li><strong>Model features:</strong> Adds nonlinear unemployment (UNRATE²) and a COVID interaction to capture regime shifts in the unemployment–delinquency relationship</li>
-                    <li><strong>Robustness / inference:</strong> Uses Newey–West robust standard errors to address strong autocorrelation typical in macro time series (coefficients unchanged; inference adjusted)</li>
-                </ul>
+                <h2 class="section-title">Model</h2>
+                <p class="abstract-text">The final model is a linear regression estimated by OLS:</p>
+                <p class="equation"><math><msub><mi>DR</mi><mi>t</mi></msub><mo>=</mo><msub><mi>β</mi><mn>0</mn></msub><mo>+</mo><mi>g</mi><mo stretchy="false">(</mo><msub><mi>U</mi><mi>t</mi></msub><mo stretchy="false">)</mo><mo>+</mo><msubsup><mi>X</mi><mi>t</mi><mo>′</mo></msubsup><mi>γ</mi><mo>+</mo><msub><mi>ε</mi><mi>t</mi></msub></math></p>
+                <p class="abstract-text"><math><msub><mi>DR</mi><mi>t</mi></msub></math> is the delinquency rate in quarter <math><mi>t</mi></math> and <math><msub><mi>U</mi><mi>t</mi></msub></math> is the unemployment rate. <math><msub><mi>X</mi><mi>t</mi></msub></math> holds the card rate, card balances, financial conditions, the saving rate, the Fed funds rate, real GDP and the recession dummy.</p>
+                <p class="abstract-text">Unemployment enters with a squared term and an interaction with the COVID dummy <math><msub><mi>C</mi><mi>t</mi></msub></math>:</p>
+                <p class="equation"><math><mi>g</mi><mo stretchy="false">(</mo><msub><mi>U</mi><mi>t</mi></msub><mo stretchy="false">)</mo><mo>=</mo><msub><mi>β</mi><mn>1</mn></msub><msub><mi>U</mi><mi>t</mi></msub><mo>+</mo><msub><mi>β</mi><mn>2</mn></msub><msubsup><mi>U</mi><mi>t</mi><mn>2</mn></msubsup><mo>+</mo><msub><mi>β</mi><mn>3</mn></msub><msub><mi>U</mi><mi>t</mi></msub><msub><mi>C</mi><mi>t</mi></msub></math></p>
+                <p class="abstract-text">The effect of one more point of unemployment then depends on its level and on the period:</p>
+                <p class="equation"><math><mfrac displaystyle="true"><mrow><mo>∂</mo><msub><mi>DR</mi><mi>t</mi></msub></mrow><mrow><mo>∂</mo><msub><mi>U</mi><mi>t</mi></msub></mrow></mfrac><mo>=</mo><msub><mi>β</mi><mn>1</mn></msub><mo>+</mo><mn>2</mn><msub><mi>β</mi><mn>2</mn></msub><msub><mi>U</mi><mi>t</mi></msub><mo>+</mo><msub><mi>β</mi><mn>3</mn></msub><msub><mi>C</mi><mi>t</mi></msub></math></p>
+                <p class="abstract-text">The model was reached in three steps: a linear baseline, the same model with a COVID dummy, and the final form above. Its residuals are positively autocorrelated by the Durbin-Watson test, so the standard errors are Newey-West. The coefficients are the same as under plain OLS.</p>
             </div>
 
-            <!-- Key Results -->
+            <!-- Results -->
             <div class="project-section">
-                <h2 class="section-title">Key Results</h2>
-                <ul class="bullet-list">
-                    <li><strong>Credit card APR is a major driver:</strong> A +1 pp increase in card APR (CCINTREST) is associated with roughly a +0.4 pp increase in delinquency (holding other factors constant)</li>
-                    <li><strong>Financial conditions matter:</strong> A +1 unit increase in NFCI (tighter conditions) is associated with about a +0.565 pp increase in delinquency</li>
-                    <li><strong>Unemployment is nonlinear (threshold effect):</strong> Unemployment becomes a positive delinquency driver only above about 4.19%, and the implied threshold shifts to about 7.59% during COVID</li>
-                </ul>
-                <h3 class="subsection-title">Conclusion</h3>
-                <p class="conclusion-text">Delinquency is most strongly explained by borrowing costs (APR) and tight financial conditions, while unemployment affects delinquency in a nonlinear, regime-dependent way that changes in the COVID period. The results emphasize why modeling macro credit risk needs both financial-conditions variables and nonlinear labor-market effects, not just a single linear unemployment term.</p>
-            </div>
-
-            <!-- Key Model Outputs -->
-            <div class="project-section">
-                <h2 class="section-title">Key Model Outputs</h2>
-                
-                <!-- OLS Regression Results Table -->
+                <h2 class="section-title">Results</h2>
                 <div class="table-container">
-                    <h3 class="table-title">OLS Estimates with Newey–West Standard Errors</h3>
+                    <h3 class="table-title">Fit by specification</h3>
+                    <table class="results-table">
+                        <thead>
+                            <tr>
+                                <th>Specification</th>
+                                <th>R-squared</th>
+                                <th>AIC</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Linear baseline</td>
+                                <td>0.891</td>
+                                <td>120.809</td>
+                            </tr>
+                            <tr>
+                                <td>With a COVID dummy</td>
+                                <td>0.932</td>
+                                <td>79.638</td>
+                            </tr>
+                            <tr>
+                                <td>Final: squared unemployment and unemployment × COVID</td>
+                                <td>0.947</td>
+                                <td>57.527</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <ul class="bullet-list">
+                    <li>The card rate has the clearest effect. A 1 point higher interest rate on card plans goes with a delinquency rate 0.41 points higher, with a t-value of 11.55.</li>
+                    <li>Tighter financial conditions go with more delinquency: 0.565 points per unit of the Chicago Fed index.</li>
+                    <li>Unemployment has a turning point. Its effect is −0.352 + 0.084 × unemployment, which is negative below 4.19% and positive above.</li>
+                    <li>During COVID the interaction adds −0.286 to that effect, so the turning point moves to 7.59%. Fiscal support and low interest rates in the pandemic are the likely reason.</li>
+                    <li>Card balances and the Fed funds rate have negative signs, against expectation: −0.007 per billion dollars of balances and −0.164 per point of the Fed funds rate.</li>
+                    <li>The saving rate and the recession dummy are not significant. GDP is significant at the 1% level, but its coefficient rounds to zero because GDP is in billions of dollars.</li>
+                </ul>
+            </div>
+
+            <!-- OLS table -->
+            <div class="project-section">
+                <h2 class="section-title">OLS estimates with Newey-West standard errors</h2>
+                <div class="table-container">
                     <table class="results-table">
                         <thead>
                             <tr>
@@ -102,9 +136,9 @@
                         <tbody>
                             <tr>
                                 <td>UNRATE (Unemployment Rate)</td>
-                                <td>-0.352</td>
+                                <td>−0.352</td>
                                 <td>0.156</td>
-                                <td>-2.26</td>
+                                <td>−2.26</td>
                                 <td>0.026</td>
                                 <td>**</td>
                             </tr>
@@ -118,14 +152,14 @@
                             </tr>
                             <tr>
                                 <td>CCAMOUNT (Credit Card Revolving Balances)</td>
-                                <td>-0.007</td>
+                                <td>−0.007</td>
                                 <td>0.001</td>
-                                <td>-8.28</td>
+                                <td>−8.28</td>
                                 <td>0.000</td>
                                 <td>***</td>
                             </tr>
                             <tr>
-                                <td>CCINTREST (Credit Card APR)</td>
+                                <td>CCINTREST (Credit Card Interest Rate)</td>
                                 <td>0.410</td>
                                 <td>0.035</td>
                                 <td>11.55</td>
@@ -150,16 +184,16 @@
                             </tr>
                             <tr>
                                 <td>FEDFUNDS (Effective Federal Funds Rate)</td>
-                                <td>-0.164</td>
+                                <td>−0.164</td>
                                 <td>0.035</td>
-                                <td>-4.72</td>
+                                <td>−4.72</td>
                                 <td>0.000</td>
                                 <td>***</td>
                             </tr>
                             <tr>
                                 <td>GDP (Real GDP)</td>
-                                <td>0</td>
-                                <td>0</td>
+                                <td>0.000</td>
+                                <td>0.000</td>
                                 <td>2.78</td>
                                 <td>0.007</td>
                                 <td>***</td>
@@ -174,23 +208,23 @@
                             </tr>
                             <tr>
                                 <td>UNRATE_covid (Unemployment × COVID Interaction)</td>
-                                <td>-0.286</td>
+                                <td>−0.286</td>
                                 <td>0.032</td>
-                                <td>-8.88</td>
+                                <td>−8.88</td>
                                 <td>0.000</td>
                                 <td>***</td>
                             </tr>
                             <tr>
                                 <td>Constant</td>
-                                <td>-1.436</td>
+                                <td>−1.436</td>
                                 <td>1.512</td>
-                                <td>-0.95</td>
+                                <td>−0.95</td>
                                 <td>0.345</td>
                                 <td></td>
                             </tr>
                         </tbody>
                     </table>
-                    <p class="table-note">*** p&lt;0.01, ** p&lt;0.05, * p&lt;0.1. Mean dependent var: 3.449, SD dependent var: 1.287, R-squared: 0.947, Number of obs: 92, F-test: 161.969, Prob &gt; F: 0.000, AIC: 57.527, BIC: 85.267.</p>
+                    <p class="table-note">*** p&lt;0.01, ** p&lt;0.05, * p&lt;0.1. 92 observations, R-squared 0.947. GDP is in billions of dollars, so its coefficient rounds to 0.000.</p>
                 </div>
             </div>
 
