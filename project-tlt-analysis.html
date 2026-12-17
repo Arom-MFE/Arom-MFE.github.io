@@ -43,64 +43,122 @@
                 <a href="TLT.pdf" target="_blank" class="project-link-button">Full Paper (PDF) →</a>
             </div>
 
-            <!-- Abstract -->
+            <!-- Overview -->
             <div class="project-section">
-                <h2 class="section-title">Abstract</h2>
-                <p class="abstract-text">This paper analyzes the behavior of daily returns of the iShares 20+ Year Treasury Bond ETF (TLT), focusing on the impact of macroeconomic and financial market variables, including market volatility index, S&P500 returns, changes in Fed rates, Treasury bond market yield, and inflation. Models utilized daily data from January 2004 to July 2024, the analysis incorporates advanced time-series models to capture the dynamics of returns in TLT. An ARIMAX model with state-dependent dynamics using a Threshold Autoregressive (TAR) framework reveals the significant role of Federal Funds Rate changes in regime-dependent effects on returns. Additionally, a GARCH-ARIMAX model was employed to address volatility clustering and persistence, highlighting the impact of recent shocks and long-term volatility persistence. Both models demonstrate the critical influence of market volatility and equity returns on the daily performance of TLT. The findings provide a comprehensive understanding of the drivers of long-term Treasury bond returns and underscore the importance of accounting for regime changes and time-varying volatility in modeling.</p>
+                <h2 class="section-title">Overview</h2>
+                <p class="abstract-text">This paper models the daily returns of the iShares 20+ Year Treasury Bond ETF (TLT) from January 2004 to July 2024. It asks which market and macroeconomic variables explain those returns, and whether their dynamics change with the direction of the Fed funds rate. Three models are fitted in turn: an ARIMA(2,0,2) baseline, an ARIMAX model with two regimes set by the last change in the Fed funds rate, and a GARCH model for time-varying volatility. TLT gains when stocks fall and the VIX rises: a 1% fall in the S&P 500 goes with a TLT return about 0.22 percentage points higher the same day. The effect of past returns depends on the regime, with a positive first lag after a rate cut and negative lags otherwise. Volatility is clustered and persistent, and the GARCH model fits best by AIC.</p>
             </div>
 
             <!-- Data -->
             <div class="project-section">
                 <h2 class="section-title">Data</h2>
                 <ul class="bullet-list">
-                    <li><strong>Asset:</strong> TLT daily returns (R_TLT)</li>
-                    <li><strong>Sample:</strong> Jan 5, 2004 – Jul 1, 2024 (5,156 trading-day observations)</li>
-                    <li><strong>Sources:</strong> Yahoo Finance (prices/returns) + FRED (macro/market series aligned to daily frequency)</li>
-                    <li><strong>Core drivers:</strong> VIX, S&P 500 returns (R_GSPC), inflation (INFL), 20-year Treasury yield (DGS20), changes in Fed funds rate (dFEDRATE)</li>
-                    <li><strong>Regime definition:</strong> Monetary-policy state based on dFEDRATE (rate-cut regimes vs stable/increasing-rate regimes)</li>
+                    <li><strong>Sample:</strong> daily data from January 5, 2004 to July 1, 2024. 5,156 observations.</li>
+                    <li><strong>Outcome:</strong> daily return of TLT, in percent. Mean 0.018, standard deviation 0.92, minimum −6.67, maximum 7.52.</li>
+                    <li><strong>Market variables:</strong> S&P 500 daily return, VIX, and the 20-year Treasury yield.</li>
+                    <li><strong>Macro variables:</strong> CPI inflation and GDP growth, both year over year, the effective Fed funds rate, and the Chicago Fed financial conditions index.</li>
+                    <li><strong>Frequency:</strong> monthly and quarterly series are held constant within each period to match the daily data.</li>
+                    <li><strong>Checks:</strong> an ADF test rejects a unit root in TLT returns. Variance inflation factors are below 5 for every variable.</li>
+                    <li><strong>Sources:</strong> Yahoo Finance and FRED.</li>
                 </ul>
             </div>
 
-            <!-- Methods -->
+            <!-- Models -->
             <div class="project-section">
-                <h2 class="section-title">Methods</h2>
+                <h2 class="section-title">Models</h2>
+                <p class="abstract-text">The baseline is an ARIMA(2,0,2), chosen by AIC among ARMA models with up to three lags.</p>
+                <p class="abstract-text">A Quandt-Andrews break test on TLT returns gives its highest statistics around sharp drops in the Fed funds rate. The second model therefore lets the intercept and the two return lags differ by regime:</p>
+                <p class="equation"><math><msub><mi>R</mi><mi>t</mi></msub><mo>=</mo><msub><mi>c</mi><msub><mi>s</mi><mi>t</mi></msub></msub><mo>+</mo><msub><mi>φ</mi><mrow><mn>1</mn><mo>,</mo><msub><mi>s</mi><mi>t</mi></msub></mrow></msub><mspace width="0.167em"/><msub><mi>R</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>φ</mi><mrow><mn>2</mn><mo>,</mo><msub><mi>s</mi><mi>t</mi></msub></mrow></msub><mspace width="0.167em"/><msub><mi>R</mi><mrow><mi>t</mi><mo>−</mo><mn>2</mn></mrow></msub><mo>+</mo><msubsup><mi>x</mi><mi>t</mi><mo>′</mo></msubsup><mi>γ</mi><mo>+</mo><msub><mi>u</mi><mi>t</mi></msub></math></p>
+                <p class="abstract-text"><math><msub><mi>R</mi><mi>t</mi></msub></math> is the TLT return on day <math><mi>t</mi></math> and <math><msub><mi>s</mi><mi>t</mi></msub></math> is the regime that day. <math><msub><mi>x</mi><mi>t</mi></msub></math> holds the VIX and the S&P 500 return, each with its first lag, and inflation. The error <math><msub><mi>u</mi><mi>t</mi></msub></math> follows an ARMA(2,2) process.</p>
+                <p class="abstract-text">The regime comes from the monthly Fed funds rate:</p>
                 <ul class="bullet-list">
-                    <li><strong>Baseline benchmark:</strong> ARIMA(2,0,2) selected by AIC<br>
-                    AIC: 13,765.91<br>
-                    Ex-post RMSFE: 1.0598</li>
-                    <li><strong>Preferred mean-dynamics extension (regime switching):</strong> ARIMAX(2,0,2) + TAR<br>
-                    Regimes defined by dFEDRATE and implemented using regime-specific lag interactions (TLT lag effects vary by policy state)<br>
-                    AIC: 13,148.81<br>
-                    Ex-post RMSFE: 0.9097872</li>
-                    <li><strong>Volatility modeling (best overall in the writeup):</strong> GARCH(1,2) variance layered on an ARIMA(1,0,3)<br>
-                    Captures volatility clustering and persistent variance dynamics<br>
-                    ARCH effects: ARCH LM χ² = 725.141 (p = 0.0000)<br>
-                    AIC: 12,191.62<br>
-                    Ex-post RMSFE: 0.90935889</li>
+                    <li><strong>Rate cut:</strong> starts when the rate falls and lasts up to 56 trading days, about the longest gap between Fed meetings. A rise in the rate ends it early. 35% of the sample.</li>
+                    <li><strong>Stable or rising:</strong> every other day. 65% of the sample.</li>
                 </ul>
+                <p class="abstract-text">An ARCH LM test rejects constant variance, with a chi-square of 725.141. The third model adds a variance equation with one ARCH term and two GARCH terms:</p>
+                <p class="equation"><math><msubsup><mi>σ</mi><mi>t</mi><mn>2</mn></msubsup><mo>=</mo><mi>ω</mi><mo>+</mo><mi>α</mi><mspace width="0.167em"/><msubsup><mi>ε</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow><mn>2</mn></msubsup><mo>+</mo><msub><mi>β</mi><mn>1</mn></msub><mspace width="0.167em"/><msubsup><mi>σ</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow><mn>2</mn></msubsup><mo>+</mo><msub><mi>β</mi><mn>2</mn></msub><mspace width="0.167em"/><msubsup><mi>σ</mi><mrow><mi>t</mi><mo>−</mo><mn>2</mn></mrow><mn>2</mn></msubsup></math></p>
+                <p class="abstract-text"><math><msub><mi>ε</mi><mi>t</mi></msub></math> is the shock to the return on day <math><mi>t</mi></math> and <math><msubsup><mi>σ</mi><mi>t</mi><mn>2</mn></msubsup></math> is its variance given the past. This model has no regime terms. Its mean equation keeps <math><msub><mi>x</mi><mi>t</mi></msub></math>, adds the change in the Fed funds rate and the lagged 20-year yield, and has ARMA(1,3) errors.</p>
             </div>
 
-            <!-- Key Results -->
+            <!-- Results -->
             <div class="project-section">
-                <h2 class="section-title">Key Results</h2>
-                <p class="results-intro">What the models agree on:</p>
-                <ul class="bullet-list">
-                    <li><strong>Flight-to-safety is the dominant daily mechanism.</strong> Across specifications, VIX is positively associated with TLT returns and S&P 500 returns are negatively associated, consistent with risk-off periods supporting long-duration Treasuries.</li>
-                    <li><strong>Monetary policy regimes materially change return dynamics.</strong> The ARIMAX+TAR results show that the impact of lagged TLT returns differs between rate-cut and stable/increasing-rate regimes (dFEDRATE-based state interactions).</li>
-                    <li><strong>Volatility clustering is large and persistent.</strong> Strong ARCH effects and GARCH dynamics indicate that volatility shocks propagate forward, making constant-variance models inadequate for this series.</li>
-                    <li><strong>Regime + volatility structure improves forecast performance vs baseline.</strong> Relative to the ARIMA benchmark (RMSFE 1.0598), both the TAR and GARCH specifications reduce forecast error to approximately 0.91, with the GARCH-ARIMAX model also delivering the strongest overall fit (lowest AIC).</li>
-                </ul>
-                <h3 class="subsection-title">Conclusion</h3>
-                <p class="conclusion-text">Across 2004–2024, TLT's daily returns are best explained by risk-off conditions (higher VIX and weaker equities) and monetary-policy regime shifts captured by changes in the Fed funds rate. Incorporating regime dependence and time-varying volatility improves fit and reduces forecast error relative to a baseline ARIMA model, and the GARCH-ARIMAX specification provides the most realistic description of volatility behavior in TLT returns.</p>
-            </div>
-
-            <!-- Key Model Outputs -->
-            <div class="project-section">
-                <h2 class="section-title">Key Model Outputs</h2>
-                
-                <!-- GARCH(1,2) with ARIMAX(1,0,3) Model Results Table -->
+                <h2 class="section-title">Results</h2>
                 <div class="table-container">
-                    <h3 class="table-title">GARCH(1,2) with ARIMAX(1,0,3) Model Results</h3>
+                    <h3 class="table-title">AIC and forecast error, by model</h3>
+                    <table class="results-table">
+                        <thead>
+                            <tr>
+                                <th>Model</th>
+                                <th>AIC</th>
+                                <th>RMSFE</th>
+                                <th>Forecast window</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>ARIMA(2,0,2)</td><td>13,765.91</td><td>1.0598</td><td>Last 15 days</td></tr>
+                            <tr><td>ARIMAX(2,0,2) with TAR</td><td>13,148.81</td><td>0.9098</td><td>Last 100 days</td></tr>
+                            <tr><td>GARCH(1,2) with ARIMAX(1,0,3)</td><td>12,191.62</td><td>0.9094</td><td>Last 100 days</td></tr>
+                        </tbody>
+                    </table>
+                    <p class="table-note">RMSFE is the root mean square error of the ex-post forecast, in percentage points of daily return.</p>
+                </div>
+                <ul class="bullet-list">
+                    <li>TLT moves against stocks. The coefficient on the same-day S&P 500 return is −0.221 in the TAR model and −0.223 in the GARCH model.</li>
+                    <li>The VIX matters through its daily change. Its coefficient is 0.030 and its first lag is −0.029 in the GARCH model, so the two offset unless the VIX moves that day.</li>
+                    <li>After a rate cut the first lag of the TLT return is positive, 0.073, and the second is negative, −0.082. In stable or rising periods both are negative: −0.047 and −0.030.</li>
+                    <li>A rise in the Fed funds rate goes with a lower return in the GARCH model: −0.690, p = 0.035. Higher inflation also goes with lower returns in both models.</li>
+                    <li>Volatility shocks fade slowly. The ARCH and GARCH coefficients, 0.079, 0.389 and 0.521, sum to 0.989.</li>
+                    <li>The two extended models forecast the last 100 days about equally well.</li>
+                </ul>
+            </div>
+
+            <!-- TAR table -->
+            <div class="project-section">
+                <h2 class="section-title">ARIMAX(2,0,2) with TAR estimates</h2>
+                <div class="table-container">
+                    <table class="results-table">
+                        <thead>
+                            <tr>
+                                <th>Variable</th>
+                                <th>Coefficient</th>
+                                <th>Std. Error</th>
+                                <th>t-value</th>
+                                <th>p-value</th>
+                                <th>Sig</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td colspan="6" style="font-weight: bold; background-color: #f5f5f5;">TAR (Threshold Autoregressive)</td></tr>
+                            <tr><td>state_neg (Rate-Cut Regime Intercept)</td><td>0.023</td><td>0.036</td><td>0.63</td><td>0.527</td><td></td></tr>
+                            <tr><td>state_neg_TLT (Rate-Cut Regime: TLT Lag 1)</td><td>0.073</td><td>0.012</td><td>5.86</td><td>0.000</td><td>***</td></tr>
+                            <tr><td>state_neg_TLT2 (Rate-Cut Regime: TLT Lag 2)</td><td>−0.082</td><td>0.012</td><td>−7.01</td><td>0.000</td><td>***</td></tr>
+                            <tr><td>state_pos_same (Stable or Rising Regime Intercept)</td><td>0.037</td><td>0.031</td><td>1.21</td><td>0.228</td><td></td></tr>
+                            <tr><td>state_pos_same_TLT (Stable or Rising Regime: TLT Lag 1)</td><td>−0.047</td><td>0.014</td><td>−3.30</td><td>0.001</td><td>***</td></tr>
+                            <tr><td>state_pos_same_TLT2 (Stable or Rising Regime: TLT Lag 2)</td><td>−0.030</td><td>0.015</td><td>−2.00</td><td>0.045</td><td>**</td></tr>
+                            <tr><td colspan="6" style="font-weight: bold; background-color: #f5f5f5;">X-Var (Explanatory Variables)</td></tr>
+                            <tr><td>VIX (CBOE Volatility Index)</td><td>0.026</td><td>0.007</td><td>3.86</td><td>0.000</td><td>***</td></tr>
+                            <tr><td>VIX L (VIX Lag 1)</td><td>−0.024</td><td>0.006</td><td>−3.73</td><td>0.000</td><td>***</td></tr>
+                            <tr><td>R_GSPC (S&P 500 Return)</td><td>−0.221</td><td>0.010</td><td>−21.90</td><td>0.000</td><td>***</td></tr>
+                            <tr><td>R_GSPC L (S&P 500 Return Lag 1)</td><td>0.031</td><td>0.008</td><td>4.10</td><td>0.000</td><td>***</td></tr>
+                            <tr><td>INFL (Inflation)</td><td>−0.014</td><td>0.005</td><td>−2.80</td><td>0.005</td><td>***</td></tr>
+                            <tr><td colspan="6" style="font-weight: bold; background-color: #f5f5f5;">AR (Autoregressive)</td></tr>
+                            <tr><td>L (AR Lag 1)</td><td>1.933</td><td>0.006</td><td>299.61</td><td>0.000</td><td>***</td></tr>
+                            <tr><td>L2 (AR Lag 2)</td><td>−0.984</td><td>0.007</td><td>−151.14</td><td>0.000</td><td>***</td></tr>
+                            <tr><td colspan="6" style="font-weight: bold; background-color: #f5f5f5;">MA (Moving Average)</td></tr>
+                            <tr><td>L (MA Lag 1)</td><td>−1.941</td><td>0.005</td><td>−415.11</td><td>0.000</td><td>***</td></tr>
+                            <tr><td>L2 (MA Lag 2)</td><td>0.992</td><td>0.005</td><td>211.05</td><td>0.000</td><td>***</td></tr>
+                            <tr><td colspan="6" style="font-weight: bold; background-color: #f5f5f5;">Error Term</td></tr>
+                            <tr><td>sigma (Std. Dev. of the Errors)</td><td>0.864</td><td>0.006</td><td>144.91</td><td>0.000</td><td>***</td></tr>
+                        </tbody>
+                    </table>
+                    <p class="table-note">*** p&lt;0.01, ** p&lt;0.05, * p&lt;0.1. 5,155 observations. AIC 13,148.809.</p>
+                </div>
+            </div>
+
+            <!-- GARCH table -->
+            <div class="project-section">
+                <h2 class="section-title">GARCH(1,2) with ARIMAX(1,0,3) estimates</h2>
+                <div class="table-container">
                     <table class="results-table">
                         <thead>
                             <tr>
@@ -115,79 +173,26 @@
                         <tbody>
                             <tr><td colspan="6" style="font-weight: bold; background-color: #f5f5f5;">X-Var (Explanatory Variables)</td></tr>
                             <tr><td>VIX (CBOE Volatility Index)</td><td>0.030</td><td>0.009</td><td>3.24</td><td>0.001</td><td>***</td></tr>
-                            <tr><td>VIX L (VIX Lag 1)</td><td>-0.029</td><td>0.009</td><td>-3.15</td><td>0.002</td><td>***</td></tr>
-                            <tr><td>R_GSPC (S&P 500 Returns)</td><td>-0.223</td><td>0.015</td><td>-14.92</td><td>0.000</td><td>***</td></tr>
-                            <tr><td>R_GSPC L (S&P 500 Returns Lag 1)</td><td>0.011</td><td>0.009</td><td>1.29</td><td>0.198</td><td></td></tr>
-                            <tr><td>INFL (Inflation)</td><td>-0.017</td><td>0.006</td><td>-2.68</td><td>0.007</td><td>***</td></tr>
-                            <tr><td>DGS20 (20-Year Treasury Constant Maturity Rate)</td><td>0.017</td><td>0.006</td><td>2.76</td><td>0.006</td><td>***</td></tr>
-                            <tr><td>dFEDRATE (Change in Federal Funds Rate)</td><td>-0.690</td><td>0.327</td><td>-2.11</td><td>0.035</td><td>**</td></tr>
+                            <tr><td>VIX L (VIX Lag 1)</td><td>−0.029</td><td>0.009</td><td>−3.15</td><td>0.002</td><td>***</td></tr>
+                            <tr><td>R_GSPC (S&P 500 Return)</td><td>−0.223</td><td>0.015</td><td>−14.92</td><td>0.000</td><td>***</td></tr>
+                            <tr><td>R_GSPC L (S&P 500 Return Lag 1)</td><td>0.011</td><td>0.009</td><td>1.29</td><td>0.198</td><td></td></tr>
+                            <tr><td>INFL (Inflation)</td><td>−0.017</td><td>0.006</td><td>−2.68</td><td>0.007</td><td>***</td></tr>
+                            <tr><td>DGS20 L (20-Year Treasury Yield Lag 1)</td><td>0.017</td><td>0.006</td><td>2.76</td><td>0.006</td><td>***</td></tr>
+                            <tr><td>dFEDRATE (Change in Fed Funds Rate)</td><td>−0.690</td><td>0.327</td><td>−2.11</td><td>0.035</td><td>**</td></tr>
                             <tr><td colspan="6" style="font-weight: bold; background-color: #f5f5f5;">AR (Autoregressive)</td></tr>
-                            <tr><td>L (AR Lag 1)</td><td>-0.904</td><td>0.077</td><td>-11.69</td><td>0.000</td><td>***</td></tr>
+                            <tr><td>L (AR Lag 1)</td><td>−0.904</td><td>0.077</td><td>−11.69</td><td>0.000</td><td>***</td></tr>
                             <tr><td colspan="6" style="font-weight: bold; background-color: #f5f5f5;">MA (Moving Average)</td></tr>
                             <tr><td>L (MA Lag 1)</td><td>0.886</td><td>0.078</td><td>11.36</td><td>0.000</td><td>***</td></tr>
-                            <tr><td>L2 (MA Lag 2)</td><td>-0.048</td><td>0.019</td><td>-2.49</td><td>0.013</td><td>**</td></tr>
-                            <tr><td>L3 (MA Lag 3)</td><td>-0.044</td><td>0.014</td><td>-3.04</td><td>0.002</td><td>***</td></tr>
-                            <tr><td colspan="6" style="font-weight: bold; background-color: #f5f5f5;">ARCH (Autoregressive Conditional Heteroskedasticity)</td></tr>
-                            <tr><td>L (ARCH Lag 1)</td><td>0.079</td><td>0.007</td><td>10.93</td><td>0.000</td><td>***</td></tr>
-                            <tr><td colspan="6" style="font-weight: bold; background-color: #f5f5f5;">GARCH (Generalized Autoregressive Conditional Heteroskedasticity)</td></tr>
-                            <tr><td>L (GARCH Lag 1)</td><td>0.389</td><td>0.102</td><td>3.80</td><td>0.000</td><td>***</td></tr>
-                            <tr><td>L2 (GARCH Lag 2)</td><td>0.521</td><td>0.098</td><td>5.29</td><td>0.000</td><td>***</td></tr>
-                            <tr><td colspan="6" style="font-weight: bold; background-color: #f5f5f5;">Constant</td></tr>
-                            <tr><td>Constant</td><td>0.009</td><td>0.002</td><td>5.10</td><td>0.000</td><td>***</td></tr>
+                            <tr><td>L2 (MA Lag 2)</td><td>−0.048</td><td>0.019</td><td>−2.49</td><td>0.013</td><td>**</td></tr>
+                            <tr><td>L3 (MA Lag 3)</td><td>−0.044</td><td>0.014</td><td>−3.04</td><td>0.002</td><td>***</td></tr>
+                            <tr><td colspan="6" style="font-weight: bold; background-color: #f5f5f5;">Variance Equation (ARCH and GARCH)</td></tr>
+                            <tr><td>ARCH L (ARCH Lag 1)</td><td>0.079</td><td>0.007</td><td>10.93</td><td>0.000</td><td>***</td></tr>
+                            <tr><td>GARCH L (GARCH Lag 1)</td><td>0.389</td><td>0.102</td><td>3.80</td><td>0.000</td><td>***</td></tr>
+                            <tr><td>GARCH L2 (GARCH Lag 2)</td><td>0.521</td><td>0.098</td><td>5.29</td><td>0.000</td><td>***</td></tr>
+                            <tr><td>Constant (Variance Equation)</td><td>0.009</td><td>0.002</td><td>5.10</td><td>0.000</td><td>***</td></tr>
                         </tbody>
                     </table>
-                    <p class="table-note">*** p&lt;0.01, ** p&lt;0.05, * p&lt;0.1. Number of obs: 5155. Mean dependent var: 0.018. SD dependent var: 0.921. Chi-square: 1220.283 (Prob > chi2: 0.000). Akaike crit. (AIC): 12191.621.</p>
-                </div>
-
-                <!-- GARCH Forecast Plot -->
-                <div class="project-section" style="margin-top: 2rem;">
-                    <img src="../Screenshot 2.png" alt="GARCH ARIMAX Forecast Plot" style="width: 100%; max-width: 500px; height: auto; margin: 1rem 0 0 0;">
-                </div>
-
-                <!-- ARIMAX(2,0,2) with TAR Model Results Table -->
-                <div class="table-container">
-                    <h3 class="table-title">ARIMAX(2,0,2) with TAR Model Results</h3>
-                    <table class="results-table">
-                        <thead>
-                            <tr>
-                                <th>Variable</th>
-                                <th>Coefficient</th>
-                                <th>Std. Error</th>
-                                <th>t-value</th>
-                                <th>p-value</th>
-                                <th>Sig</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr><td colspan="6" style="font-weight: bold; background-color: #f5f5f5;">TAR (Threshold Autoregressive)</td></tr>
-                            <tr><td>state_neg (Rate Cut Regime Intercept)</td><td>0.023</td><td>0.036</td><td>0.63</td><td>0.527</td><td></td></tr>
-                            <tr><td>state_neg_TLT (Rate Cut Regime: TLT Lag 1)</td><td>0.073</td><td>0.012</td><td>5.86</td><td>0.000</td><td>***</td></tr>
-                            <tr><td>state_neg_TLT2 (Rate Cut Regime: TLT Lag 2)</td><td>-0.082</td><td>0.012</td><td>-7.01</td><td>0.000</td><td>***</td></tr>
-                            <tr><td>state_pos_same (Stable/Increasing Rate Regime Intercept)</td><td>0.037</td><td>0.031</td><td>1.21</td><td>0.228</td><td></td></tr>
-                            <tr><td>state_pos_same_T (Stable/Increasing Rate Regime: TLT Lag 1)</td><td>-0.047</td><td>0.014</td><td>-3.30</td><td>0.001</td><td>***</td></tr>
-                            <tr><td>state_pos_same_TLT2 (Stable/Increasing Rate Regime: TLT Lag 2)</td><td>-0.030</td><td>0.015</td><td>-2.00</td><td>0.045</td><td>**</td></tr>
-                            <tr><td colspan="6" style="font-weight: bold; background-color: #f5f5f5;">X-Var (Explanatory Variables)</td></tr>
-                            <tr><td>VIX (CBOE Volatility Index)</td><td>0.026</td><td>0.007</td><td>3.86</td><td>0.000</td><td>***</td></tr>
-                            <tr><td>VIX L (VIX Lag 1)</td><td>-0.024</td><td>0.006</td><td>-3.73</td><td>0.000</td><td>***</td></tr>
-                            <tr><td>R_GSPC (S&P 500 Returns)</td><td>-0.221</td><td>0.010</td><td>-21.90</td><td>0.000</td><td>***</td></tr>
-                            <tr><td>R_GSPC L (S&P 500 Returns Lag 1)</td><td>0.031</td><td>0.008</td><td>4.10</td><td>0.000</td><td>***</td></tr>
-                            <tr><td>INFL (Inflation)</td><td>-0.014</td><td>0.005</td><td>-2.80</td><td>0.005</td><td>***</td></tr>
-                            <tr><td colspan="6" style="font-weight: bold; background-color: #f5f5f5;">AR (Autoregressive)</td></tr>
-                            <tr><td>L (AR Lag 1)</td><td>1.933</td><td>0.006</td><td>299.61</td><td>0.000</td><td>***</td></tr>
-                            <tr><td>L2 (AR Lag 2)</td><td>-0.984</td><td>0.007</td><td>-151.14</td><td>0.000</td><td>***</td></tr>
-                            <tr><td colspan="6" style="font-weight: bold; background-color: #f5f5f5;">MA (Moving Average)</td></tr>
-                            <tr><td>L (MA Lag 1)</td><td>-1.941</td><td>0.005</td><td>-415.11</td><td>0.000</td><td>***</td></tr>
-                            <tr><td>L2 (MA Lag 2)</td><td>0.992</td><td>0.005</td><td>211.05</td><td>0.000</td><td>***</td></tr>
-                            <tr><td colspan="6" style="font-weight: bold; background-color: #f5f5f5;">Constant</td></tr>
-                            <tr><td>Constant</td><td>0.864</td><td>0.006</td><td>144.91</td><td>0.000</td><td>***</td></tr>
-                        </tbody>
-                    </table>
-                    <p class="table-note">*** p&lt;0.01, ** p&lt;0.05, * p&lt;0.1. Number of obs: 5155. Mean dependent var: 0.018. SD dependent var: 0.921. Chi-square: 1268245.504 (Prob > chi2: 0.000). Akaike crit. (AIC): 13148.809.</p>
-                </div>
-
-                <!-- Forecast Plot -->
-                <div class="project-section" style="margin-top: 2rem;">
-                    <img src="../Screenshot 1.png" alt="ARIMAX TAR Forecast Plot" style="width: 100%; max-width: 500px; height: auto; margin: 1rem 0 0 0;">
+                    <p class="table-note">*** p&lt;0.01, ** p&lt;0.05, * p&lt;0.1. 5,155 observations. AIC 12,191.621.</p>
                 </div>
             </div>
 
