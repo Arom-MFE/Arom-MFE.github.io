@@ -1003,6 +1003,19 @@ section:last-of-type {
     margin: 0.3rem 0;
 }
 
+.equation {
+    margin: 1.25rem 0;
+    text-align: center;
+    font-size: 1.15rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+.project-section math {
+    font-family: math, 'STIX Two Math', 'Cambria Math', 'Latin Modern Math', 'STIXGeneral', 'Times New Roman', Times, serif;
+    font-size: 1.1em;
+}
+
 .fraction {
     display: inline-block;
     vertical-align: middle;
@@ -1084,7 +1097,7 @@ section:last-of-type {
 }
 
 .variable-group {
-    background-color: var(--light-bg);
+    background-color: #f5f5f5;
     font-weight: 600;
     color: var(--primary-color);
     padding: 0.5rem 0.75rem;
