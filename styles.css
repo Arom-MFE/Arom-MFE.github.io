@@ -1143,6 +1143,10 @@ section:last-of-type {
     .abstract-text {
         font-size: 0.95rem;
     }
+
+    .equation {
+        font-size: 0.95rem;
+    }
 }
 
 /* Code Console Section */
