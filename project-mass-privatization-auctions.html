@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auction Design for Mass Privatization: Pricing Firms and Allocating Ownership | Alexander Rom</title>
+    <link rel="stylesheet" href="styles.css">
+    <meta name="description" content="A two-round auction mechanism for mass privatization, with proofs and a simulation against the rebuilt Russian voucher system.">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta property="og:title" content="Auction Design for Mass Privatization: Pricing Firms and Allocating Ownership | Alexander Rom">
+    <meta property="og:description" content="A two-round auction mechanism for mass privatization, with proofs and a simulation against the rebuilt Russian voucher system.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://alexanderom.com/project-mass-privatization-auctions.html">
+    <meta property="og:image" content="https://alexanderom.com/og-image.png">
+    <meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a href="index.html">Alexander Rom</a>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html#about" class="nav-link">About</a></li>
+                <li><a href="index.html#projects" class="nav-link">Projects</a></li>
+                <li><a href="index.html#experience" class="nav-link">Experience</a></li>
+                <li><a href="index.html#education" class="nav-link">Education</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Project Detail Section -->
+    <section class="project-detail">
+        <div class="container">
+            <div class="project-detail-header">
+                <a href="index.html#projects" class="back-link">← Back to Research & Projects</a>
+                <h1 class="project-detail-title">Auction Design for Mass Privatization: Pricing Firms and Allocating Ownership</h1>
+            </div>
+
+            <div class="project-detail-header" style="margin-bottom: 1.5rem; margin-top: 0.5rem; display: flex; gap: 1rem; flex-wrap: wrap;">
+                <a href="https://arxiv.org/pdf/2612.30923" target="_blank" class="project-link-button">Full Paper (PDF) →</a>
+                <a href="https://arxiv.org/abs/2612.30923" target="_blank" class="project-link-button">View on arXiv →</a>
+                <a href="https://github.com/Arom-MFE/mass-privatization-auctions" target="_blank" class="project-link-button">View on GitHub →</a>
+            </div>
+
+            <!-- Overview -->
+            <div class="project-section">
+                <h2 class="section-title">Overview</h2>
+                <p class="abstract-text">Mass privatization hands thousands of state firms to citizens who have almost no savings and no prices to go by. In Russia's voucher auctions citizens bid before any firm had a price, and each voucher bought more shares when fewer vouchers were submitted. This paper designs a two-round auction mechanism that reverses this order and evaluates it both analytically and computationally. Investors first bid cash for a block of every firm in an ascending clock auction, so every firm has a price before any voucher is spent, and citizens receive most of the cash. Each firm's employees then bid vouchers for a block of their own firm in a proportional auction with a price floor, and a fund holds the rest for all citizens.</p>
+                <p class="abstract-text">The paper proves that truthful bidding is dominant for investors, that the floor caps what employees gain when colleagues stay away, and that every citizen who never bids ends with the same value per voucher. It also derives the exact trade-off between the employees' premium and what other citizens keep. In a simulated economy citizens outside the firms keep 77 percent of the value of their vouchers, against 32 percent under the rebuilt Russian system. When both systems give employees a block of equal size, those citizens still keep about a third more.</p>
+                <p class="abstract-text">The paper is part theory and part engineering, with propositions that hold in any economy and a simulation that carries out the whole sale.</p>
+            </div>
+
+            <!-- Design -->
+            <div class="project-section">
+                <h2 class="section-title">How the sale works</h2>
+                <p class="abstract-text">The Russian system let citizens spend their vouchers before anyone had put a price on a firm. The design turns the order around: those who have cash and can value a firm bid first, and each later step is tied to the price they pay. Every firm is cut in the same way into three blocks, so no official decides anything firm by firm.</p>
+                <div class="split-diagram">
+                    <div class="split-row">
+                        <div class="split-label">A firm</div>
+                        <div>
+                            <div class="split-scale"><span style="flex: 30">30%</span><span style="flex: 25">25%</span><span style="flex: 45">45%</span></div>
+                            <div class="split-bar">
+                                <div class="split-dark" style="flex: 30">Cash block</div>
+                                <div class="split-light" style="flex: 25">Employees' block</div>
+                                <div style="flex: 45">Fund block</div>
+                            </div>
+                            <div class="split-notes"><span style="flex: 30">Sold to investors for cash</span><span style="flex: 25">Sold to the firm's employees for vouchers</span><span style="flex: 45">Held by a fund for all citizens</span></div>
+                        </div>
+                    </div>
+                    <div class="split-row">
+                        <div class="split-label">A voucher</div>
+                        <div>
+                            <div class="split-scale"><span style="flex: 30">30%</span><span style="flex: 50">50%</span><span style="flex: 20">20%</span></div>
+                            <div class="split-bar">
+                                <div class="split-dark" style="flex: 30">Used in round 1</div>
+                                <div class="split-light" style="flex: 50">Usable</div>
+                                <div class="split-darker" style="flex: 20">Locked</div>
+                            </div>
+                            <div class="split-notes"><span style="flex: 30">Turned into cash</span><span style="flex: 50">Can be bid in round 2</span><span style="flex: 20">Stays in the fund</span></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="sale-steps">
+                    <div class="sale-step"><strong>Round 1</strong>Investors bid cash for the cash block</div>
+                    <div class="sale-arrow">→</div>
+                    <div class="sale-step"><strong>Payout</strong>Cash per voucher to every citizen</div>
+                    <div class="sale-arrow">→</div>
+                    <div class="sale-step"><strong>Round 2</strong>Employees bid vouchers for their own firm</div>
+                    <div class="sale-exchange">The exchange: vouchers for cash at one fixed rate</div>
+                    <div class="sale-arrow">→</div>
+                    <div class="sale-step"><strong>Settlement</strong>Equal share sold by all non-buyers</div>
+                    <div class="sale-arrow">→</div>
+                    <div class="sale-step"><strong>Final holdings</strong>Valued at cash prices</div>
+                </div>
+                <p class="table-note">The split of a firm and of a voucher at the base sizes, and the five steps of the design.</p>
+                <p class="abstract-text">Vouchers are counted in points. A voucher is a claim on a part of every firm, so when a part of every firm is sold, the same part of every voucher is used up. Round 1 turns 30% of every voucher into cash and 20% is locked in the fund and can never be bid, which leaves half of every voucher usable in round 2.</p>
+                <ol class="bullet-list" style="list-style: decimal;">
+                    <li><strong>Round 1: the ascending clock auction.</strong> Investors bid cash for the cash block of every firm: a clock shows a rising price, and a bidder decides only when to leave. The last investor left wins and pays the price at which the last rival left. That payment, scaled up to the whole firm, is the firm's cash price.</li>
+                    <li><strong>The payout.</strong> The state keeps a quarter of the cash as tax and pays the rest to citizens at once, the same amount for every voucher. Nobody has to sell anything to obtain cash.</li>
+                    <li><strong>Round 2: the proportional auction with a floor.</strong> The employees of each firm bid vouchers for a block of their own firm. Shares go to bidders in proportion to their vouchers, as in Russia, but the price cannot fall below a published floor however few bid. A bidder can also spend the payout on extra vouchers at the exchange, at one fixed rate.</li>
+                    <li><strong>The settlement.</strong> The vouchers that bidders bought have to come from someone. Everyone who bought none sells the same share of their vouchers and is paid their full value.</li>
+                    <li><strong>Final holdings.</strong> Citizens end with cash, shares of their own firm and claims on the fund. Shares and fund claims are valued at cash prices, and cash at face value.</li>
+                </ol>
+                <p class="abstract-text">The fund holds the fund block of every firm and takes every share that round 2 leaves unsold. It never bids, and it sells its shares over the years. Citizens outside the firms never bid: they receive cash and keep a claim on every firm through the fund.</p>
+            </div>
+
+            <!-- Theory -->
+            <div class="project-section">
+                <h2 class="section-title">Theory: what is proved</h2>
+                <p class="abstract-text">Part of what the paper finds holds by rule, in any economy.</p>
+                <ul class="bullet-list">
+                    <li><strong>Truthful bidding.</strong> In round 1, staying in until the price reaches one's own value is a dominant strategy: whatever the rivals do, no other plan earns more. Competing bids therefore price every firm before any point is spent.</li>
+                    <li><strong>The floor.</strong> Employees together can never end with more than their block, and holding points back never brings a larger share. When colleagues stay away, what a point buys rises by a factor of at most 1.45 at the base sizes. Without the floor it grows without bound.</li>
+                    <li><strong>The settlement.</strong> Every citizen who does not bid ends with the same value per point. Citizens as a group lose only the tax: they end with 92.5% of the value of their points however round 2 goes.</li>
+                    <li><strong>The frontier.</strong> Whatever employees gain above the average, the other citizens pay, on terms that an accounting identity states exactly.</li>
+                </ul>
+                <p class="abstract-text">Two formulas carry most of this. The first is the rule of round 2:</p>
+                <p class="equation"><math><msub><mi>x</mi><mi>i</mi></msub><mo>=</mo><mfrac displaystyle="true"><mrow><mi>w</mi><mspace width="0.167em"/><msub><mi>b</mi><mi>i</mi></msub></mrow><mrow><mi>max</mi><mo stretchy="false">{</mo><msubsup><mi>V</mi><mi>j</mi><mi>U</mi></msubsup><mo>,</mo><msub><mi>D</mi><mi>j</mi></msub><mo stretchy="false">}</mo></mrow></mfrac></math></p>
+                <p class="abstract-text"><math><msub><mi>x</mi><mi>i</mi></msub></math> is the share of firm <math><mi>j</mi></math> that employee <math><mi>i</mi></math> receives for a bid of <math><msub><mi>b</mi><mi>i</mi></msub></math> points. <math><mi>w</mi></math> is the size of the employees' block and <math><msub><mi>D</mi><mi>j</mi></msub></math> is all points bid for the firm. <math><msubsup><mi>V</mi><mi>j</mi><mi>U</mi></msubsup></math> is the floor: the usable points of all the firm's employees, whether they bid or not.</p>
+                <p class="abstract-text">The second is the frontier:</p>
+                <p class="equation"><math><msub><mover><mi>r</mi><mo>‾</mo></mover><mtext>out</mtext></msub><mo>=</mo><mfrac displaystyle="true"><mover><mi>r</mi><mo>‾</mo></mover><mrow><mn>1</mn><mo>+</mo><mi>ψ</mi><mspace width="0.167em"/><mo stretchy="false">(</mo><mi>R</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></mfrac></math></p>
+                <p class="abstract-text"><math><msub><mover><mi>r</mi><mo>‾</mo></mover><mtext>out</mtext></msub></math> is the value per point of citizens outside the firms and <math><mover><mi>r</mi><mo>‾</mo></mover></math> that of all citizens. <math><mi>ψ</mi></math> is the employees' share of all points, and <math><mi>R</mi></math> is their premium: how many times more they end with per point.</p>
+                <p class="abstract-text">Round 2 has no dominant strategy, because an employee has to guess how many colleagues will bid. That part is simulated.</p>
+            </div>
+
+            <!-- Simulation -->
+            <div class="project-section">
+                <h2 class="section-title">Simulation: what is measured</h2>
+                <p class="abstract-text">To measure how much each group ends with, the paper simulates the design and the Russian system, rebuilt from its rules, on the same artificial economy: 100,000 citizens, 20 firms and 76 investors, with a fifth of the citizens working in the firms. No market prices a firm under the Russian rules, so both outcomes are valued at the cash prices that the same investors pay in round 1. The economy is one example and not a calibration, but every measure is a ratio, so its scale does not matter.</p>
+                <ul class="bullet-list">
+                    <li><strong>Value of a point:</strong> the cash price of all firms divided by all points.</li>
+                    <li><strong>Value per point:</strong> what a citizen ends with in cash, shares and fund claims, divided by the value of the points the citizen received. At 1 the citizen ended with exactly that value, and below 1 part of it went to someone else.</li>
+                    <li><strong>Employees' premium:</strong> the employees' value per point divided by that of citizens outside the firms.</li>
+                </ul>
+                <p class="abstract-text">Both systems are scored on seven objectives drawn from the Russian record.</p>
+                <div class="table-container">
+                    <h3 class="table-title">The seven objectives, scored</h3>
+                    <table class="results-table">
+                        <thead>
+                            <tr>
+                                <th>Objective</th>
+                                <th>Measure</th>
+                                <th>The design</th>
+                                <th>Russian system, as designed</th>
+                                <th>Russian system, as it turned out</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>1. Market valuation</td>
+                                <td>Firms priced before any point is spent</td>
+                                <td>all</td>
+                                <td>none</td>
+                                <td>none</td>
+                            </tr>
+                            <tr>
+                                <td>2. Fair share</td>
+                                <td>Value per point, citizens outside the firms</td>
+                                <td>0.765</td>
+                                <td>0.325</td>
+                                <td>0.325</td>
+                            </tr>
+                            <tr>
+                                <td></td>
+                                <td>Employees' premium</td>
+                                <td>2.05</td>
+                                <td>7.89</td>
+                                <td>9.28</td>
+                            </tr>
+                            <tr>
+                                <td>3. Cash at fair value</td>
+                                <td>Cash for a point sold, over its value</td>
+                                <td>1</td>
+                                <td>0.241</td>
+                                <td>0.241</td>
+                            </tr>
+                            <tr>
+                                <td>4. Revenue to the state</td>
+                                <td>Cash raised, % of the value of all firms</td>
+                                <td>30.0</td>
+                                <td>6.0</td>
+                                <td>6.0</td>
+                            </tr>
+                            <tr>
+                                <td>5. Employees' claim</td>
+                                <td>Employees pay, % of the value they receive</td>
+                                <td>43.2</td>
+                                <td>9.4</td>
+                                <td>9.4</td>
+                            </tr>
+                            <tr>
+                                <td>6. Limited concentration</td>
+                                <td>Employees' stake in all firms, %</td>
+                                <td>24.9</td>
+                                <td>51.0</td>
+                                <td>60.0</td>
+                            </tr>
+                            <tr>
+                                <td>7. Robustness to manipulation</td>
+                                <td>Cap on what a point buys when other bidders stay away</td>
+                                <td>1.45</td>
+                                <td>none</td>
+                                <td>none</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p class="table-note">The entries all, 1, 30.0 and 1.45 hold by rule under the design, and the other numbers come from the simulation. In the version as it turned out, the points that citizens sell are bought with company money and the shares go to the firm's own employees.</p>
+                </div>
+                <ul class="bullet-list">
+                    <li><strong>Other citizens keep far more.</strong> Citizens outside the firms end with 0.765 per point, 77% of the value of their points, and every one of them ends with the same. Under the Russian system the average is 0.325, and a single citizen ends with anything between 0.21 and 0.70.</li>
+                    <li><strong>Employees still gain, at a price their own bids set.</strong> They end with about twice as much per point as other citizens, against eight to nine times as much. They pay 43% of the value they receive, against 9%.</li>
+                    <li><strong>Much of the gap is block size, but not all of it.</strong> The Russian system sold employees 51% of a firm and the base design sells 25%. In an economy where employees are 40% of the citizens and both blocks are about half of a firm, citizens outside the firms still end with 0.564 per point under the design against 0.416, about a third more. There, two thirds of the gap is the size of the block and one third is the rest of the design.</li>
+                    <li><strong>The floor removes the gain from keeping bidders away.</strong> Without it, a bidder's value per point rises from 1.63 to 3.48 when 60% of colleagues stay out. Under the design it rises by a factor of 1.30, within the proved cap of 1.45.</li>
+                    <li><strong>The results change little with luck or with the behavior assumed.</strong> Over twenty draws of the economy, the value per point of citizens outside the firms stays between 0.764 and 0.768. The results are shares of what investors pay, so they depend on competition among investors, which the paper assumes.</li>
+                </ul>
+                <p class="abstract-text">In the figures, insiders are the employees of a firm and outsiders are all other citizens. Joiners are the employees who bid in round 2, buyers are the joiners who also buy points at the exchange, and fund points are claims on the fund.</p>
+                <div style="margin-bottom: 2rem;">
+                    <a href="privatization_holdings.png" target="_blank">
+                        <img src="privatization_holdings.png" alt="Value per point by group in the base economy, and Lorenz curves of points and wealth" style="max-width: 100%; height: auto; margin-bottom: 0.75rem; display: block;">
+                    </a>
+                    <p class="table-note">Final holdings in the base economy: what a point turned into, group by group, and the Lorenz curves of points and wealth.</p>
+                </div>
+                <div style="margin-bottom: 2rem;">
+                    <a href="privatization_stayout.png" target="_blank">
+                        <img src="privatization_stayout.png" alt="Value per point of joiners and of outsiders as the share of insiders who stay out goes from 0 to 60 percent, under three sets of rules" style="max-width: 100%; height: auto; margin-bottom: 0.75rem; display: block;">
+                    </a>
+                    <p class="table-note">What a joiner and an outsider end with as insiders stay out of round 2, under three sets of rules. To the right of the dashed line too few insiders bid for any block to sell out.</p>
+                </div>
+                <div style="margin-bottom: 2rem;">
+                    <a href="privatization_russia.png" target="_blank">
+                        <img src="privatization_russia.png" alt="Outsiders' value per point and insiders' premium under the design and the Russian system, by the share of citizens who are insiders" style="max-width: 100%; height: auto; margin-bottom: 0.75rem; display: block;">
+                    </a>
+                    <p class="table-note">The design and the Russian system by the share of citizens who are insiders. Under the block rule the insiders' block grows with their number, from 12.5% of a firm to 50%.</p>
+                </div>
+            </div>
+
+            <!-- Code -->
+            <div class="project-section">
+                <h2 class="section-title">Code: how it is computed</h2>
+                <p class="abstract-text">Every step of the sale is an array operation over all citizens at once, 100,000 in the base economy. Round 1 needs no assumption on behavior: truthful bidding is dominant, so the order of the investors' values gives every price.</p>
+                <ul class="bullet-list">
+                    <li><strong>Round 2 is tested against its equilibrium.</strong> A bidder buys extra points only if that pays at the crowding the bidder expects, which is how far the bids push the price above the floor. In the base economy every bidder expects 1.16, a rule of thumb. For each firm the code then finds by bisection the largest crowding that bidders can expect and their bids still reach, and against this equilibrium the rule of thumb costs 0.5% of what buyers gain.</li>
+                    <li><strong>Common random numbers.</strong> One seed feeds separate streams for the economy, round 1 and round 2, so a change in one step leaves the draws of the other steps as they were. Two cases therefore differ by what was changed and not by luck. The design is run on 84 cases and the Russian system on 28 of them, each on twenty draws.</li>
+                    <li><strong>The theory tests the code.</strong> Whatever anyone bids, citizens as a group must end with the value of their points less the tax, and the frontier must hold. In every run both hold to fifteen decimal places.</li>
+                    <li><strong>Every number can be recomputed.</strong> A run is fixed by its settings and its seed. Three scripts compute each saved run again from its own files and compare it step by step, with 53, 40 and 9 checks.</li>
+                </ul>
+                <p class="abstract-text">The code is plain Python with NumPy, pandas and Matplotlib, under the MIT License, in the repository linked above. Nothing is tied to the paper's economy, so the mechanism can be run on any other.</p>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; Alexander Rom. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
+
